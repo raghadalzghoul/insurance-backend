@@ -14,17 +14,17 @@ use Illuminate\Validation\ValidationException;
 class AuthController extends Controller
 {
     public function login(LoginRequest $request)
-{
-    if (! Auth::attempt($request->only('email', 'password'))) {
-        throw ValidationException::withMessages([
-            'email' => 'These credentials do not match our records.',
-        ]);
+    {
+        if (! Auth::attempt($request->only('email', 'password'))) {
+            throw ValidationException::withMessages([
+                'email' => 'These credentials do not match our records.',
+            ]);
+        }
+
+        $request->session()->regenerate();
+
+        return new UserResource($request->user());
     }
-
-    $request->session()->regenerate();
-
-    return new UserResource($request->user());
-}
 
     public function me(Request $request)
     {

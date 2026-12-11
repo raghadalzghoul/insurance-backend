@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    'yasmina' => [
+        'base_url' => env('YASMINA_BASE_URL', 'https://staging.yasmina.ai'),
+        'client_id' => env('YASMINA_CLIENT_ID'),
+        'client_secret' => env('YASMINA_CLIENT_SECRET'),
+        'timeout' => env('YASMINA_TIMEOUT', 15),
+    ],
+
 ];
