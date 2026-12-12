@@ -84,4 +84,17 @@ class YasminaService             // one class that does every yasmina call
             ->throw()
             ->json();
     }
+
+    public function lookupAddress(string $shortAddress): ?array
+    {
+        $response = $this->request('get', '/api/v1/property/address-from-short', [
+            'short_address' => $shortAddress,
+        ]);
+
+        if (in_array($response->status(), [400, 404])) {
+            return null; // invalid or not found
+        }
+
+        return $response->throw()->json();
+    }
 }
