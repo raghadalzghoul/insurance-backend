@@ -1,0 +1,59 @@
+{
+    "medgulf": {
+        "name": "Medgulf",
+        "name_ar": "\u0645\u064a\u062f\u063a\u0644\u0641",
+        "logo": "https:\/\/staging.yasmina.ai\/images\/medgulf-logo.jpeg",
+        "benefits": [
+            "fires",
+            "explosion",
+            "storms",
+            "floods",
+            "maintenance",
+            "emergency_repairs",
+            "theft",
+            "earthquakes"
+        ],
+        "deductible_percentage": 2.5,
+        "minimum_deductible": 2500,
+        "price": 508.3
+    },
+    "walaa": {
+        "name": "Walaa",
+        "name_ar": "\u0648\u0644\u0627\u0621",
+        "logo": "https:\/\/staging.yasmina.ai\/images\/walaa-logo.jpeg",
+        "benefits": [
+            "fires",
+            "explosion",
+            "storms",
+            "floods",
+            "maintenance",
+            "emergency_repairs",
+            "theft",
+            "earthquakes",
+            "liability"
+        ],
+        "deductible_percentage": 2.5,
+        "minimum_deductible": 2500,
+        "price": 603.75
+    },
+    "takaful_alrajhi": {
+        "name": "Takaful Alrajhi",
+        "name_ar": "\u062a\u0643\u0627\u0641\u0644 \u0627\u0644\u0631\u0627\u062c\u062d\u064a",
+        "logo": "https:\/\/staging.yasmina.ai\/images\/art-modified.png",
+        "benefits": [
+            "fires",
+            "explosion",
+            "storms",
+            "floods",
+            "maintenance",
+            "emergency_repairs",
+            "theft",
+            "earthquakes",
+            "srcc_protection",
+            "business_interruption"
+        ],
+        "deductible_percentage": 2.5,
+        "minimum_deductible": 2500,
+        "price": 399.05
+    }
+}

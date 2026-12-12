@@ -72,4 +72,16 @@ class YasminaService             // one class that does every yasmina call
             throw YasminaException::unavailable();
         }
     }
+
+    public function getPrices(?float $propertyCost, ?float $contentsCost): array
+    {
+        $query = array_filter([
+            'property_cost' => $propertyCost,
+            'contents_cost' => $contentsCost,
+        ], fn ($value) => $value !== null);
+
+        return $this->request('get', '/api/v1/property/prices', $query)
+            ->throw()
+            ->json();
+    }
 }
