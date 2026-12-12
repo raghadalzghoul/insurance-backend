@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+use App\Exceptions\YasminaException;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
@@ -38,5 +41,35 @@ class YasminaService             // one class that does every yasmina call
     public function forgetToken(): void
     {
         Cache::forget(self::TOKEN_CACHE_KEY);
+    }
+
+    private function request(string $method, string $path, array $data = []): Response
+    {
+        $response = $this->send($method, $path, $data);
+
+        // Token expired or revoked: get a fresh one and retry ONCE
+        if ($response->status() === 401) {
+            $this->forgetToken();
+            $response = $this->send($method, $path, $data);
+        }
+
+        if ($response->serverError()) {
+            throw YasminaException::unavailable();
+        }
+
+        return $response;
+    }
+
+    private function send(string $method, string $path, array $data): Response
+    {
+        try {
+            return Http::baseUrl(config('services.yasmina.base_url'))
+                ->timeout(config('services.yasmina.timeout'))
+                ->acceptJson()
+                ->withToken($this->token())
+                ->{$method}($path, $data);
+        } catch (ConnectionException $e) {
+            throw YasminaException::unavailable();
+        }
     }
 }
