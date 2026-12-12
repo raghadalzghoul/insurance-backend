@@ -1,59 +1,92 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Insurance Portal (backend)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+This is the Laravel API for my Yasmina assignment. It's for a small real estate agency:
+an agent compares home insurance prices, creates a policy for a customer, and the customer
+pays through Yasmina's payment page. The manager can see everyone's work and a simple report.
 
-## About Laravel
+The Vue frontend is in a separate repo and runs on localhost:5173.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Running it locally
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+I used XAMPP (PHP 8.2+ and MySQL) on Windows.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+    composer install
+    cp .env.example .env
+    php artisan key:generate
 
-## Learning Laravel
+Create a database called `insurance`, put your Yasmina client id and secret in `.env`, then:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+    php artisan migrate --seed
+    php artisan serve
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+The API is now on http://localhost:8000.
 
-## Laravel Sponsors
+## Accounts you can log in with
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+| Role    | Email | Password |
+|---------|-------|----------|
+| Agent   | ...   | ...      |
+| Agent   | ...   | ...      |
+| Manager | ...   | ...      |
 
-### Premium Partners
+I didn't add a register page. In a real agency staff don't sign themselves up,
+and an open register would let anyone make themselves an agent.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Endpoints
 
-## Contributing
+| Method | URL | What it does |
+|--------|-----|--------------|
+| POST | /api/login | log in |
+| POST | /api/logout | log out |
+| GET | /api/me | the logged in user |
+| GET | /api/prices?property_cost=500000 | prices from the insurers, cheapest first |
+| GET | /api/addresses/RRRC7866 | turns a short address code into a full address |
+| GET | /api/policies | list with search, status filter and pages |
+| POST | /api/policies | creates the policy at Yasmina and saves it |
+| GET | /api/policies/{id} | one policy |
+| POST | /api/policies/{id}/refresh | asks Yasmina for the latest status |
+| GET | /api/reports/agents | report per agent, manager only |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Everything except login needs you to be logged in. Agents only see their own policies,
+and only the manager can open the report. I check this in Laravel itself,
+so typing the URL or calling the API directly doesn't get around it.
 
-## Code of Conduct
+## Login
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+I went with Sanctum in cookie mode, since the frontend and the API are both mine.
+It means the user stays logged in after refreshing the page, and there's no token sitting in localStorage.
 
-## Security Vulnerabilities
+## Working with Yasmina
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+All the Yasmina calls live in one place, `app/Services/YasminaService.php`.
+The controllers just call it.
 
-## License
+A few things it takes care of:
+- it saves the token in the cache and reuses it until it expires, instead of asking for a new one every time
+- if Yasmina rejects the token (401), it gets a fresh one and tries once more
+- every request has a timeout, and if Yasmina is down the user gets a clear message (503) instead of an error page
+- if Yasmina says some field is wrong (422), that message goes back to the same field in the form
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Some decisions
+
+I don't save the customer's IBAN. It's only needed once when creating the policy,
+so there's no reason to keep bank details in our database.
+
+The customer's details are stored on the policy itself. A policy is basically a contract
+from a certain day, so I wanted it to keep the details as they were then.
+
+## Things I noticed in the Yasmina docs
+
+While testing on staging I found a few differences from the docs:
+- the prices list is called `benefits` (in one place the docs call it `coverages`)
+- there is a deductible (`deductible_percentage` and `minimum_deductible`), which I couldn't find in the docs
+- `gender` is required when creating a policy, even though the docs say it's optional
+- the address lookup doesn't always return `unit_number`
+
+## Tests
+
+    php artisan test
+
+The tests fake Yasmina's answers with `Http::fake()`, so they don't need internet or real keys.
+They cover the token being reused, prices being sorted, saving a new policy,
+Yasmina returning 422 and 500, and the permission rules (not logged in, agent vs manager).
