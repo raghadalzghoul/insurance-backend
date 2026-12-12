@@ -27,8 +27,10 @@ class YasminaService             // one class that does every yasmina call
                 'grant_type' => 'client_credentials',
                 'client_id' => config('services.yasmina.client_id'),
                 'client_secret' => config('services.yasmina.client_secret'),
-            ])
-            ->throw();
+            ]);
+        if ($response->failed()) {
+            throw YasminaException::unavailable();
+        }
 
         $token = $response->json('access_token');
         $expiresIn = (int) $response->json('expires_in', 3600);

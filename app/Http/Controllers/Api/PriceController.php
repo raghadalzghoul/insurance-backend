@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PriceRequest;
+use App\Http\Resources\PriceResource;
 use App\Services\YasminaService;
 
 class PriceController extends Controller
@@ -20,6 +21,6 @@ class PriceController extends Controller
             ->sortBy('price')
             ->values();
 
-        return response()->json(['data' => $insurers]);
+        return PriceResource::collection($insurers);
     }
 }
