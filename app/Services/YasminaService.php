@@ -7,6 +7,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Validation\ValidationException;
 
 class YasminaService             // one class that does every yasmina call
 {
@@ -93,6 +94,19 @@ class YasminaService             // one class that does every yasmina call
 
         if (in_array($response->status(), [400, 404])) {
             return null; // invalid or not found
+        }
+
+        return $response->throw()->json();
+    }
+
+    public function issuePolicy(array $data): array
+    {
+        $response = $this->request('post', '/api/v1/property/policies', $data);
+
+        if ($response->status() === 422) {
+            throw ValidationException::withMessages(
+                $response->json('details', ['general' => [$response->json('message', 'Invalid data.')]])
+            );
         }
 
         return $response->throw()->json();

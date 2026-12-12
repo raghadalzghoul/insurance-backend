@@ -40,6 +40,7 @@ return [
         'client_id' => env('YASMINA_CLIENT_ID'),
         'client_secret' => env('YASMINA_CLIENT_SECRET'),
         'timeout' => env('YASMINA_TIMEOUT', 15),
+        'redirect_url' => env('FRONTEND_URL', 'http://localhost:5173').'/payment-result?yasmina_policy_id=policyID',
     ],
 
 ];

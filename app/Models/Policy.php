@@ -39,4 +39,9 @@ class Policy extends Model
     {
         return $this->belongsTo(User::class, 'user_id');
     }
+
+    public static function statusFromYasmina(int $status): string
+    {
+        return $status === 1 ? self::STATUS_PAID : self::STATUS_AWAITING_PAYMENT;
+    }
 }

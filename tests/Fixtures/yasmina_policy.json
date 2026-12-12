@@ -1,0 +1,44 @@
+{
+    "id": 4065,
+    "meta_data": {
+        "iban": "SA0380000000608010167519",
+        "address": {
+            "zip_code": "13342",
+            "city_name": "Riyadh",
+            "street_name": "Ahmad Al Gazali",
+            "unit_number": "1",
+            "district_name": "Al Arid Dist.",
+            "building_number": "7866",
+            "additional_number": "2641"
+        },
+        "property_cost": 500000,
+        "building_details": {
+            "building_age": 5,
+            "building_type": "villa",
+            "apartment_size": 300
+        },
+        "personal_details": {
+            "name": "Test Customer",
+            "email": "test@example.com",
+            "gender": "M",
+            "name_ar": "عميل تجربة",
+            "birthdate": "1990-01-01",
+            "nationality": "SA",
+            "phone_number": "+966501234567",
+            "nationality_id": "1012345678"
+        },
+        "insurance_provider": "walaa",
+        "has_agreed_to_terms_and_conditions": true
+    },
+    "created_at": "2026-12-12T13:01:49.000000Z",
+    "canceled_at": null,
+    "status": 0,
+    "provider_policy_id": null,
+    "client_id": "a36b9618-4c0d-49fa-bdf1-a50239198754",
+    "payment_link": "https://staging.yasmina.ai/short/NK6EV",
+    "price": 603.75,
+    "redirect_url": "http://localhost:5173/payment-result?yasmina_policy_id=4065",
+    "policy_url": null,
+    "invoice_url": null,
+    "start_date": "2026-12-14T00:00:00.000000Z"
+}
