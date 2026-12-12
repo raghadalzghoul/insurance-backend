@@ -7,6 +7,8 @@ use App\Http\Requests\IssuePolicyRequest;
 use App\Http\Resources\PolicyResource;
 use App\Models\Policy;
 use App\Services\YasminaService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class PolicyController extends Controller
 {
@@ -43,5 +45,50 @@ class PolicyController extends Controller
         ]);
 
         return (new PolicyResource($policy))->response()->setStatusCode(201);
+    }
+
+    public function index(Request $request)
+    {
+        $user = $request->user();
+
+        $policies = Policy::query()
+            ->with('agent')
+            ->when(! $user->isManager(), fn ($q) => $q->where('user_id', $user->id))
+            ->when($user->isManager() && $request->filled('agent_id'),
+                fn ($q) => $q->where('user_id', $request->integer('agent_id')))
+            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->input('status')))
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $search = $request->input('search');
+                $q->where(fn ($q) => $q->where('customer_name', 'like', "%{$search}%")
+                    ->orWhere('customer_national_id', $search));
+            })
+            ->latest()
+            ->paginate($request->integer('per_page', 10));
+
+        return PolicyResource::collection($policies);
+    }
+
+    public function show(Policy $policy)
+    {
+        Gate::authorize('view', $policy);
+
+        return new PolicyResource($policy->load('agent'));
+    }
+
+    public function refresh(Policy $policy, YasminaService $yasmina)
+    {
+        Gate::authorize('view', $policy);
+
+        $fresh = $yasmina->getPolicy($policy->yasmina_id);
+
+        $policy->update([
+            'status' => Policy::statusFromYasmina((int) $fresh['status']),
+            'price' => $fresh['price'] ?? $policy->price,
+            'payment_url' => $fresh['payment_link'] ?? $policy->payment_url,
+            'policy_document_url' => $fresh['policy_url'] ?? null,
+            'invoice_url' => $fresh['invoice_url'] ?? null,
+        ]);
+
+        return new PolicyResource($policy->load('agent'));
     }
 }

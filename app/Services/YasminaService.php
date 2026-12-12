@@ -111,4 +111,11 @@ class YasminaService             // one class that does every yasmina call
 
         return $response->throw()->json();
     }
+
+    public function getPolicy(int $yasminaId): array
+    {
+        return $this->request('get', "/api/v1/property/policies/{$yasminaId}")
+            ->throw()
+            ->json();
+    }
 }
