@@ -57,6 +57,7 @@ class PolicyController extends Controller
             ->when($user->isManager() && $request->filled('agent_id'),
                 fn ($q) => $q->where('user_id', $request->integer('agent_id')))
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->input('status')))
+            ->when($request->filled('yasmina_policy_id'), fn ($q) => $q->where('yasmina_id', $request->input('yasmina_policy_id')))
             ->when($request->filled('search'), function ($q) use ($request) {
                 $search = $request->input('search');
                 $q->where(fn ($q) => $q->where('customer_name', 'like', "%{$search}%")
