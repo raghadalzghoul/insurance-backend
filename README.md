@@ -46,10 +46,13 @@ and an open register would let anyone make themselves an agent.
 | GET | /api/policies/{id} | one policy |
 | POST | /api/policies/{id}/refresh | asks Yasmina for the latest status |
 | GET | /api/reports/agents | report per agent, manager only |
+| GET | /api/policies/{id}/documents | files uploaded for a policy |
+| POST | /api/policies/{id}/documents | upload a file (pdf, jpg, png, max 5MB) |
+| GET | /api/policies/{id}/documents/{documentId} | download a file |
+
 
 Everything except login needs you to be logged in. Agents only see their own policies,
-and only the manager can open the report. I check this in Laravel itself,
-so typing the URL or calling the API directly doesn't get around it.
+and only the manager can open the report.
 
 ## Login
 
@@ -66,7 +69,7 @@ A few things it takes care of:
 - if Yasmina rejects the token (401), it gets a fresh one and tries once more
 - every request has a timeout, and if Yasmina is down the user gets a clear message (503) instead of an error page
 - if Yasmina says some field is wrong (422), that message goes back to the same field in the form
-
+- if Yasmina answers with an error I didn't expect, the user gets a clean 502 message, not Yasmina's raw text
 ## Some decisions
 
 I don't save the customer's IBAN. It's only needed once when creating the policy,
@@ -74,12 +77,34 @@ so there's no reason to keep bank details in our database.
 
 The customer's details are stored on the policy itself. A policy is basically a contract
 from a certain day, so I wanted it to keep the details as they were then.
+Uploaded documents are saved on Laravel's private disk with a random name, so there's
+no public link to them. Only the agent who owns the policy or the manager can download them.
+
+For the frontend I used axios, plain CSS and no state library. The reasons are in the frontend README.
 
 
 ## Tests
 
-    php artisan test
+php artisan test
 
 The tests fake Yasmina's answers with `Http::fake()`, so they don't need internet or real keys.
 They cover the token being reused, prices being sorted, saving a new policy,
 Yasmina returning 422 and 500, and the permission rules (not logged in, agent vs manager).
+...and uploading documents (file type, size, and who can download).
+
+
+## Bonus
+
+- Upload a document for a policy
+- Arabic interface (RTL), switchable with English
+
+
+
+## Hours
+
+About 20 hours in total, including reading the assignment and the Yasmina
+product guide, and a few hours learning Vue.
+
+## AI tools
+
+I used Claude as a helper during this assignment
