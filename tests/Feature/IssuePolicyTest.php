@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Policy;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -86,5 +87,27 @@ class IssuePolicyTest extends TestCase
             ->assertExactJson(['message' => 'The insurance service is unavailable right now. Please try again.']);
 
         $this->assertDatabaseCount('policies', 0);
+    }
+
+    public function test_refresh_reads_the_status_from_yasmina_and_saves_it(): void
+    {
+        Http::fake([
+            '*/oauth/token' => Http::response(['access_token' => 'fake-token', 'expires_in' => 3600]),
+            '*/policies/4065' => Http::response(['data' => [
+                'id' => 4065,
+                'status' => 1,
+                'price' => 603.75,
+                'policy_url' => 'https://staging.yasmina.ai/policy.pdf',
+                'invoice_url' => 'https://staging.yasmina.ai/invoice.pdf',
+            ]]),
+        ]);
+        $agent = User::factory()->create(['role' => 'agent']);
+        $policy = Policy::factory()->for($agent, 'agent')->create(['yasmina_id' => 4065]);
+
+        $this->actingAs($agent)
+            ->postJson("/api/policies/{$policy->id}/refresh")
+            ->assertOk()
+            ->assertJsonPath('data.status', 'paid')
+            ->assertJsonPath('data.policy_document_url', 'https://staging.yasmina.ai/policy.pdf');
     }
 }

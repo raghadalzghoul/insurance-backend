@@ -86,8 +86,8 @@ class PolicyController extends Controller
             'status' => Policy::statusFromYasmina((int) $fresh['status']),
             'price' => $fresh['price'] ?? $policy->price,
             'payment_url' => $fresh['payment_link'] ?? $policy->payment_url,
-            'policy_document_url' => $fresh['policy_url'] ?? null,
-            'invoice_url' => $fresh['invoice_url'] ?? null,
+            'policy_document_url' => $fresh['policy_url'] ?? $policy->policy_document_url,
+            'invoice_url' => $fresh['invoice_url'] ?? $policy->invoice_url,
         ]);
 
         return new PolicyResource($policy->load('agent'));

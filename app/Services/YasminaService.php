@@ -7,6 +7,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 class YasminaService             // one class that does every yasmina call..only place in my app that talks to Yasmina
@@ -116,8 +117,24 @@ class YasminaService             // one class that does every yasmina call..only
 
     public function getPolicy(int $yasminaId): array
     {
-        return $this->request('get', "/api/v1/property/policies/{$yasminaId}")
+        $json = $this->request('get', "/api/v1/property/policies/{$yasminaId}")
             ->throw()
             ->json();
+
+        // Show policy comes back wrapped: { "data": { ...policy... } }. Take the policy out.
+        $policy = $json['data'] ?? $json;
+
+        // Still no status? Yasmina sent something we don't understand.
+        if (! is_array($policy) || ! array_key_exists('status', $policy)) {
+            // Write only the key names to the log (no customer data), so we can see the real shape.
+            Log::warning('Unexpected Yasmina show-policy response', [
+                'yasmina_id' => $yasminaId,
+                'keys' => is_array($json) ? array_keys($json) : gettype($json),
+            ]);
+
+            throw YasminaException::unavailable();
+        }
+
+        return $policy;
     }
 }
