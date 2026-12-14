@@ -9,13 +9,13 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\ValidationException;
 
-class YasminaService             // one class that does every yasmina call
+class YasminaService             // one class that does every yasmina call..only place in my app that talks to Yasmina
 {
     private const TOKEN_CACHE_KEY = 'yasmina_access_token';
 
     public function token(): string
     {
-        $cached = Cache::get(self::TOKEN_CACHE_KEY);
+        $cached = Cache::get(self::TOKEN_CACHE_KEY);        //if we already have a token, return it. No Yasmina call
         if ($cached) {
             return $cached;
         }
@@ -35,7 +35,7 @@ class YasminaService             // one class that does every yasmina call
         $token = $response->json('access_token');
         $expiresIn = (int) $response->json('expires_in', 3600);
 
-        // Keep it 60 seconds less than Yasmina says, so we never send an expired token
+        //  60 seconds less than Yasmina says, so never send an expired token
         Cache::put(self::TOKEN_CACHE_KEY, $token, max($expiresIn - 60, 60));
 
         return $token;
@@ -78,14 +78,14 @@ class YasminaService             // one class that does every yasmina call
 
     public function getPrices(?float $propertyCost, ?float $contentsCost): array
     {
-        $query = array_filter([
+        $query = array_filter([                             //array_filter(...) removes the empty one, so we don't send contents_cost= with no value.
             'property_cost' => $propertyCost,
             'contents_cost' => $contentsCost,
-        ], fn ($value) => $value !== null);
+        ], fn ($value) => $value !== null);              
 
         return $this->request('get', '/api/v1/property/prices', $query)
             ->throw()
-            ->json();
+            ->json();                                     //turns the answer into a PHP array.
     }
 
     public function lookupAddress(string $shortAddress): ?array

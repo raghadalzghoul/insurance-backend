@@ -19,7 +19,7 @@ class PriceController extends Controller
         $insurers = collect($prices)
             ->map(fn ($offer, $id) => ['id' => $id] + $offer)
             ->sortBy('price')
-            ->values();
+            ->values();                                           //Reindexing للـ Collection.
 
         return PriceResource::collection($insurers);
     }

@@ -48,7 +48,8 @@ class AuthTest extends TestCase
     }
 
     public function test_logged_in_user_can_access_me(): void
-    {
+
+    {   
         $user = User::factory()->create();
 
         $this->actingAs($user)->getJson('/api/me')

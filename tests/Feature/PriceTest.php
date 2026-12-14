@@ -57,4 +57,19 @@ class PriceTest extends TestCase
 
         Http::assertNothingSent();
     }
+
+
+public function test_unexpected_yasmina_error_returns_clean_502(): void
+{
+    // Throw away the fakes from setUp, then fake prices as a 400
+    Http::swap(new \Illuminate\Http\Client\Factory);
+    Http::fake([
+        '*/oauth/token' => Http::response(['access_token' => 'fake-token', 'expires_in' => 3600]),
+        '*/prices*' => Http::response(['raw' => 'secret yasmina text'], 400),
+    ]);
+
+    $this->getJson('/api/prices?property_cost=500000')
+        ->assertStatus(502)
+        ->assertExactJson(['message' => 'Yasmina returned an unexpected error. Please try again.']);
+}
 }

@@ -19,15 +19,15 @@ Create a database called `insurance`, put your Yasmina client id and secret in `
     php artisan migrate --seed
     php artisan serve
 
-The API is now on http://localhost:8000.
+
 
 ## Accounts you can log in with
 
 | Role    | Email | Password |
 |---------|-------|----------|
-| Agent   | ...   | ...      |
-| Agent   | ...   | ...      |
-| Manager | ...   | ...      |
+| Agent   | agent2@agency.test   | password      |
+| Agent   | agent1@agency.test   | password      |
+| Manager | manager@agency.test   | password     |
 
 I didn't add a register page. In a real agency staff don't sign themselves up,
 and an open register would let anyone make themselves an agent.
@@ -75,13 +75,6 @@ so there's no reason to keep bank details in our database.
 The customer's details are stored on the policy itself. A policy is basically a contract
 from a certain day, so I wanted it to keep the details as they were then.
 
-## Things I noticed in the Yasmina docs
-
-While testing on staging I found a few differences from the docs:
-- the prices list is called `benefits` (in one place the docs call it `coverages`)
-- there is a deductible (`deductible_percentage` and `minimum_deductible`), which I couldn't find in the docs
-- `gender` is required when creating a policy, even though the docs say it's optional
-- the address lookup doesn't always return `unit_number`
 
 ## Tests
 
